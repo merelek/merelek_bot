@@ -1,0 +1,6 @@
+{
+  "name": "Asystent Inwestora Długoterminowego (DCA)",
+  "description": "Nowoczesny dashboard finansowy dla inwestorów długoterminowych (DCA) z analizą rynku na żywo przez Gemini API oraz kalkulatorem budżetu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
