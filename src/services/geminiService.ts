@@ -1,3 +1,4 @@
+import { findDemoAnalysis } from '../data/demoAssets';
 import type { AssetAnalysis } from '../types/finance';
 
 export function formatExactApiError(err: unknown): string {
@@ -25,7 +26,7 @@ export async function analyzeAssetWithServer(
 
   let response: Response;
   try {
-    response = await fetch('/api/analyze', {
+    response = await fetch('./api/analyze', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -38,11 +39,29 @@ export async function analyzeAssetWithServer(
     );
   }
 
+  const contentType = response.headers.get('content-type') ?? '';
   let payload: unknown = null;
-  try {
-    payload = await response.json();
-  } catch {
-    payload = null;
+  if (contentType.includes('application/json')) {
+    try {
+      payload = await response.json();
+    } catch {
+      payload = null;
+    }
+  }
+
+  // Static hosting (e.g., GitHub Pages or python http.server) returns non-JSON 404/405/501 for POST ./api/analyze
+  if (
+    !response.ok &&
+    (response.status === 404 || response.status === 405 || response.status === 501) &&
+    !contentType.includes('application/json')
+  ) {
+    const demoFallback = findDemoAnalysis(trimmedQuery);
+    if (demoFallback) {
+      return demoFallback;
+    }
+    throw new Error(
+      'Aplikacja działa obecnie w trybie statycznym (np. GitHub Pages) bez serwera Node.js. Wyszukiwanie na żywo wymaga uruchomienia serwera poleceniem „npm run dev”.'
+    );
   }
 
   if (!response.ok) {
